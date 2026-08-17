@@ -230,7 +230,7 @@ jobs:
 
       - name: Configure sparse-checkout to download the server directory
         run: |
-          Set-Content -Path ".git/info/sparse-checkout" -Value "server"
+          Set-Content -Path ".git/info/sparse-checkout" -Value "server/**"
           git pull origin main
 
       - name: Move the downloaded directory to the target folder
