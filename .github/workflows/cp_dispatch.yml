@@ -422,6 +422,30 @@ jobs:
       - name: Rename main FE folder
         run: Rename-Item -Path "fe_app" -NewName "FE"
 
+      - name: Extract app.asar (version 8+ uses ASAR packaging)
+        run: |
+          $asar_file = "FE/resources/app.asar"
+          $asar_unpacked = "FE/resources/app.asar.unpacked"
+          $app_dir = "FE/resources/app"
+
+          if (Test-Path $asar_file) {
+            Write-Host "Found app.asar, extracting to $app_dir ..."
+
+            # Required per msojocs instructions: create NOTICES-reporter.txt in app.asar.unpacked
+            New-Item -ItemType Directory -Path $asar_unpacked -Force | Out-Null
+            New-Item -Path "$asar_unpacked/NOTICES-reporter.txt" -ItemType File -Force | Out-Null
+
+            # Extract app.asar to app directory
+            npx --yes @electron/asar extract $asar_file $app_dir
+
+            # Delete app.asar after extraction so Electron loads from the directory
+            Remove-Item -Path $asar_file -Force
+
+            Write-Host "app.asar extracted successfully to $app_dir"
+          } else {
+            Write-Host "app.asar not found, skipping extraction (pre-v8 structure)"
+          }
+
       - name: Patch fiddler.dll / libfiddler.dll
         run: |
           $original_fiddler = "FE/${{ needs.download-Yui-patch.outputs.Yui-fiddler-name }}"
